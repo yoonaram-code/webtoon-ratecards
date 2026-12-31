@@ -253,12 +253,12 @@ tr.promo-row td,tr.promo-row:hover td{background:var(--primitive-brand-100);font
 const JP={
   meta:{lastUpdate:'2026.07.23',fxPeriod:'26.H1',fx:{krw:9.3,usd:0.0065}},
   displayAds:[
-    {placement:'Viewer-end Ads',device:'Mobile App',promoPeriod:'~26.Q4',discount:0.25,
+    {placement:'Viewer-end Ads',device:'Mobile App',promoPeriod:'~27.Q1',discount:0.25,
      jpy:{cpm:400,minBudget:500000,promo:300},krw:{cpm:4000,minBudget:4650000,promo:3000},usd:{cpm:3,minBudget:3250,promo:2.25}},
-    {placement:'Full Screen Video Ads',device:'Mobile App',promoPeriod:'~26.Q4',discount:0.1666666667,
+    {placement:'Full Screen Video Ads',device:'Mobile App',promoPeriod:'~27.Q1',discount:0.1666666667,
      jpy:{cpm:3000,minBudget:500000,promo:2500},krw:{cpm:28000,minBudget:4650000,promo:21000},usd:{cpm:20,minBudget:3250,promo:15}}
   ],
-  premiumHomeAd:{promoPeriod:'~26.Q4',rows:[
+  premiumHomeAd:{promoPeriod:'~27.Q1',rows:[
     {option:'Option 1) Early',type:'CPT (00:00–13:59)',impression:9000000,
      jpy:{price:2500000,minBudget:null,promo:1250000},krw:{price:23000000,minBudget:null,promo:11500000},usd:{price:16000,minBudget:null,promo:8000}},
     {option:'Option 2) Late',type:'CPT (14:00–23:59)',impression:10000000,
@@ -266,12 +266,12 @@ const JP={
     {option:'Remaining inventory',type:'CPM',impression:null,
      jpy:{price:400,minBudget:500000,promo:null},krw:{price:3700,minBudget:5000000,promo:null},usd:{price:2.6,minBudget:5000,promo:null}}
   ]},
-  splashPkg:{promoPeriod:'~26.Q4',
+  splashPkg:{promoPeriod:'~27.Q1',
     products:[
       {name:'Splash Ads',type:'CPD (1 day)',impression:7000000,jpy:{original:3500000,pkg:3500000},krw:{original:33000000,pkg:33000000},usd:{original:23000,pkg:23000}},
       {name:'Premium Home Ads (Early or Late)',type:'CPT (10 or 14 hours)',impression:9000000,jpy:{original:2500000,pkg:1500000},krw:{original:23000000,pkg:14000000},usd:{original:16000,pkg:10000}}
     ],
-    total:{impression:16000000,discount:0.1666666667,launchDiscount:0.3333333333,
+    total:{impression:16000000,discount:{jpy:0.1667,krw:0.1607,usd:0.1538},launchDiscount:{jpy:0.3333,krw:0.3393,usd:0.3333},
       jpy:{original:6000000,pkg:5000000,launch:4000000},krw:{original:56000000,pkg:47000000,launch:37000000},usd:{original:39000,pkg:33000,launch:26000}}
   }
 };
@@ -310,8 +310,8 @@ function renderAll(){
     <td class="label">${d.name}</td><td class="dim">${d.type}</td>
     ${td(n(d.impression),'imp-col')}${td(P(p.original))}${td(P(p.pkg))}${td('','disc-col')}
   </tr>`;}).join('')+`
-  <tr class="total-row"><td class="label">Package Total</td><td class="dim"></td>${td(n(t.impression),'imp-col')}${td(P(tp.original))}${td(P(tp.pkg),'bold')}${td(pct(t.discount),'disc-col')}</tr>
-  <tr class="promo-row"><td class="label">Launch Promo Price</td><td class="dim">${s.promoPeriod} · +20% off</td>${td('','imp-col')}${td('')}${td(P(tp.launch),'bold')}${td(pct(t.launchDiscount),'disc-col')}</tr>`;
+  <tr class="total-row"><td class="label">Package Total</td><td class="dim"></td>${td(n(t.impression),'imp-col')}${td(P(tp.original))}${td(P(tp.pkg),'bold')}${td(pct(t.discount[cur]),'disc-col')}</tr>
+  <tr class="promo-row"><td class="label">Launch Promo Price</td><td class="dim">${s.promoPeriod} · +20% off</td>${td('','imp-col')}${td('')}${td(P(tp.launch),'bold')}${td(pct(t.launchDiscount[cur]),'disc-col')}</tr>`;
 
   markBoldCols();
   applySearch();
@@ -392,8 +392,8 @@ function dlCSV(type){
     const s=JP.splashPkg,t=s.total;
     rows=[['Product','Type','Est. Impression',`Original Price (${c})`,`Package Price (${c})`,'Discount']];
     s.products.forEach(d=>rows.push([d.name,d.type,d.impression,d[cur].original,d[cur].pkg,'']));
-    rows.push(['Package Total','',t.impression,t[cur].original,t[cur].pkg,pct(t.discount)]);
-    rows.push(['Launch Promo Price',s.promoPeriod,'','',t[cur].launch,pct(t.launchDiscount)]);
+    rows.push(['Package Total','',t.impression,t[cur].original,t[cur].pkg,pct(t.discount[cur])]);
+    rows.push(['Launch Promo Price',s.promoPeriod,'','',t[cur].launch,pct(t.launchDiscount[cur])]);
   }
   const csv=rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');
